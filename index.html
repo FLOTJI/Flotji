@@ -2,42 +2,42 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FLOTJI — Video Clipper</title>
+<title>FLOTJI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b12;color:#f5f3ff;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:560px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;gap:12px;margin:12px 0 25px}.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#a855f7,#6d28d9);display:grid;place-items:center;font-size:26px;font-weight:900}.top h1{margin:0;font-size:27px;letter-spacing:1.5px}.top p{margin:2px 0;color:#9e9ab3;font-size:13px}
-.card{background:#171620;border:1px solid #2c293a;border-radius:20px;padding:18px;margin:14px 0}h2{font-size:18px;margin:0 0 14px}label{display:block;color:#c9c4d9;font-size:14px;margin:14px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #393348;background:#0f0e16;color:#fff;border-radius:12px;font-size:15px}input[type=file]{padding:10px}
-button{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(110deg,#9333ea,#6d28d9);color:white;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer}button.secondary{background:#252230;border:1px solid #3b354b}
-.row{display:flex;gap:9px}.row>*{flex:1}.toggle{display:flex;align-items:center;gap:10px}.toggle input{width:auto}.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#0f0e16;border-radius:12px;padding:13px}.stat small{display:block;color:#9691aa}.stat strong{font-size:23px}.hint{color:#9691aa;font-size:12px;line-height:1.5}.status{font-size:14px;color:#c4a7ff;margin-top:10px}.cliprow{display:flex;justify-content:space-between;gap:8px;padding:11px;background:#0f0e16;border-radius:10px;margin-top:7px;font-size:13px}.footer{text-align:center;color:#777187;font-size:12px;padding:10px}
+*{box-sizing:border-box}body{margin:0;background:#0d0b14;color:#f8f5ff;font:16px system-ui;padding:16px}
+main{max-width:560px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 22px}.logo{height:48px;width:48px;border-radius:16px;background:linear-gradient(135deg,#a855f7,#6d28d9);display:grid;place-items:center;font-size:25px}.brand h1{margin:0;letter-spacing:1px}.brand p{margin:2px 0;color:#a49bb8;font-size:12px}
+.card{background:#191622;border:1px solid #30283e;border-radius:20px;padding:17px;margin:13px 0}h2{font-size:18px;margin:0 0 14px}label{display:block;color:#cfc7dd;font-size:14px;margin:13px 0 7px}
+input,select{width:100%;padding:13px;background:#100e18;color:#fff;border:1px solid #40364e;border-radius:12px;font-size:15px}input[type=file]{padding:10px}
+button{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(110deg,#9333ea,#6d28d9);color:white;font-size:16px;font-weight:700;margin-top:12px}
+.row{display:flex;gap:8px}.row>*{flex:1}.status{font-size:13px;color:#c4a7ff;margin-top:12px;white-space:pre-wrap}.hint{font-size:12px;color:#9991a8;line-height:1.5}.check{display:flex;gap:9px;align-items:center}.check input{width:auto}.clip{background:#100e18;padding:11px;border-radius:10px;margin-top:7px;font-size:13px;display:flex;justify-content:space-between}
 </style></head>
 <body><main>
-<header class="top"><div class="logo">▶</div><div><h1>FLOTJI</h1><p>AI VIDEO CLIPPER · нарезка видео</p></div></header>
+<header class="brand"><div class="logo">✂</div><div><h1>FLOTJI</h1><p>Telegram video clipper</p></div></header>
 <section class="card"><h2>🎥 Добавить видео</h2>
-<label>Выбрать видео с устройства</label><input id="file" type="file" accept="video/*">
-<label>Или вставить ссылку</label><input id="url" type="url" placeholder="https://youtube.com/...">
-<button class="secondary" id="urlbtn">Проверить ссылку</button>
-<div class="status" id="status">Загрузите файл — приложение определит длительность автоматически.</div>
-<p class="hint">В этом веб-прототипе длительность определяется у локального видео. Для обработки ссылок и реальной нарезки нужен сервер.</p></section>
-<section class="card"><h2>✂️ Настройки нарезки</h2>
-<label>Длина одного клипа</label><div class="row"><input id="min" type="number" min="0" value="0" placeholder="Минуты"><input id="sec" type="number" min="1" max="59" value="60" placeholder="Секунды"></div>
-<label>Формат кадра</label><select id="format"><option value="9:16">Вертикальный 9:16 (Shorts / Reels)</option><option value="16:9">Горизонтальный 16:9</option><option value="source">Оригинальный формат</option></select>
-<label class="toggle"><input id="auto" type="checkbox" checked> Разделить всё видео на части автоматически</label>
-<label class="toggle"><input id="sub" type="checkbox"> Субтитры (будут доступны в серверной версии)</label>
-<div class="stats"><div class="stat"><small>Длительность</small><strong id="duration">—</strong></div><div class="stat"><small>Клипов</small><strong id="count">—</strong></div></div>
-<button id="calc">Показать разделение</button><div id="list"></div>
-<button id="start">🚀 Начать нарезку</button>
-<div class="status" id="process"></div>
-<p class="hint">Пока это интерфейсный прототип: он показывает расчёт и таймкоды, но не экспортирует MP4.</p></section>
-<div class="footer">FLOTJI · Video tools</div>
+<label>Видео с устройства</label><input id="file" type="file" accept="video/*">
+<label>Или ссылка на видео</label><input id="url" type="url" placeholder="https://...">
+<p class="hint">Файл загружается на сервер для нарезки. Не отправляйте приватные видео, если не доверяете серверу.</p></section>
+<section class="card"><h2>⚙️ Настройки клипов</h2>
+<label>Длина одного клипа</label><div class="row"><input id="mins" type="number" min="0" value="0" placeholder="Минуты"><input id="secs" type="number" min="1" max="59" value="60" placeholder="Секунды"></div>
+<label>Кадр</label><select id="format"><option value="vertical">Вертикальный 9:16</option><option value="original">Оригинальный формат</option></select>
+<label class="check"><input id="auto" type="checkbox" checked> Разделить всё видео на клипы автоматически</label>
+<button id="go">🚀 Нарезать видео</button><div id="status" class="status">Выберите файл или вставьте ссылку.</div><div id="results"></div>
+<p class="hint">Сервер создаёт клипы и возвращает ссылки на скачивание. В Telegram Mini App ссылки можно сохранить или переслать.</p>
+</section>
 </main>
 <script>
-let dur=0,file=null;const $=id=>document.getElementById(id);
-function fmt(n){n=Math.floor(n);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`}
-function length(){return Math.max(1,Number($('min').value||0)*60+Number($('sec').value||0))}
-function render(){let c=length();$('duration').textContent=dur?fmt(dur):'—';$('count').textContent=dur?Math.ceil(dur/c):'—';$('list').innerHTML='';if(!dur)return;for(let i=0;i<Math.ceil(dur/c)&&i<100;i++){let a=i*c,b=Math.min(dur,a+c),r=document.createElement('div');r.className='cliprow';r.innerHTML=`<b>Клип ${i+1}</b><span>${fmt(a)} — ${fmt(b)} · ${fmt(b-a)}</span>`;$('list').appendChild(r)}}
-$('file').onchange=()=>{file=$('file').files[0];if(!file)return;let v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{dur=Math.floor(v.duration);$('status').textContent='Видео распознано · '+fmt(dur);URL.revokeObjectURL(v.src);render()};v.onerror=()=>$('status').textContent='Не удалось прочитать видео';v.src=URL.createObjectURL(file)};
-$('min').oninput=$('sec').oninput=$('calc').onclick=render;
-$('urlbtn').onclick=()=>{let u=$('url').value.trim();$('status').textContent=u?'Ссылка добавлена. Определение длительности и загрузка по ссылке требуют серверной части.':'Сначала вставьте ссылку.'};
-$('start').onclick=()=>{$('process').textContent=file?'Файл выбран. Для реального создания клипов подключите сервер обработки FFmpeg.':'Добавьте видеофайл или ссылку. Сейчас доступен тест расчёта.'};
-</script></body></html>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const $=id=>document.getElementById(id);
+$('go').onclick=async()=>{
+ const file=$('file').files[0],url=$('url').value.trim(),len=Math.max(1,Number($('mins').value||0)*60+Number($('secs').value||0));
+ if(!file&&!url){$('status').textContent='Выбери видео или вставь ссылку.';return}
+ const fd=new FormData();if(file)fd.append('video',file);if(url)fd.append('url',url);fd.append('clip_seconds',len);fd.append('format',$('format').value);
+ $('go').disabled=true;$('status').textContent='Загружаю и обрабатываю видео… Это может занять несколько минут.';$('results').innerHTML='';
+ try{const r=await fetch('/api/clip',{method:'POST',body:fd});const data=await r.json();if(!r.ok)throw Error(data.detail||'Ошибка сервера');
+ $('status').textContent=`Готово! Исходное видео: ${data.duration} сек. · Клипов: ${data.clips.length}`;
+ data.clips.forEach((c,i)=>{const row=document.createElement('div');row.className='clip';const a=document.createElement('span');a.textContent=`Клип ${i+1} · ${c.seconds} сек.`;const link=document.createElement('a');link.href=c.url;link.textContent='Скачать';link.style.color='#c4a7ff';link.target='_blank';row.append(a,link);$('results').append(row)});
+ }catch(e){$('status').textContent='Не получилось: '+e.message+'\nПроверь, что сервер запущен и ссылка доступна для скачивания.'}
+ finally{$('go').disabled=false}
+};
+</script></main></body></html>
