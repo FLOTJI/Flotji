@@ -1,37 +1,120 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0915">
 <title>FLOTJI AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0b0b13;--panel:#151522;--panel2:#1d1d2c;--text:#f7f5ff;--muted:#9c9bb2;--purple:#8b5cf6;--pink:#ec4899;--line:#29283a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#201538 0,#0b0b13 45%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:16px 14px 36px}
-.wrap{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-weight:900;font-size:25px;letter-spacing:1.5px}.brand span{color:#b69aff}.pill{background:#242039;border:1px solid #44336a;border-radius:20px;padding:7px 11px;color:#cbbaff;font-size:12px}
-.hero{padding:22px;border-radius:25px;background:linear-gradient(135deg,#40236a,#211b3c 55%,#1a1730);border:1px solid #5b4085;box-shadow:0 12px 35px #0005}.hero h1{font-size:27px;line-height:1.1;margin:0 0 10px}.hero p{color:#d1c5e8;margin:0 0 18px}.spark{font-size:32px;margin-bottom:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:15px}.label{font-weight:750;margin-bottom:12px;display:block}.upload{display:block;border:1.5px dashed #66518a;background:#211b30;border-radius:15px;padding:18px;text-align:center;color:#d9caff}.upload input{width:100%;margin-top:12px;color:#aaa}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}label.small{font-size:12px;color:var(--muted)}input[type=number],textarea{width:100%;background:#10101a;border:1px solid #353348;border-radius:12px;color:white;padding:12px;margin-top:6px;font:inherit}textarea{resize:vertical;min-height:75px}.btn{width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:16px;color:white;background:linear-gradient(100deg,var(--purple),var(--pink));margin-top:14px;cursor:pointer}.btn:disabled{opacity:.55}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.status{margin-top:14px;color:#d4c6ff;white-space:pre-wrap}.result{padding:13px;border-radius:13px;background:#1d1b2b;margin-top:10px}.result a{color:#c6a9ff;font-weight:700}.chathead{display:flex;align-items:center;gap:10px}.orb{background:linear-gradient(135deg,#8b5cf6,#ec4899);width:38px;height:38px;border-radius:13px;display:grid;place-items:center}.chatlog{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}.msg{padding:11px 13px;border-radius:14px;background:#222133;max-width:90%;line-height:1.4}.msg.user{align-self:flex-end;background:#49316c}.chatrow{display:flex;gap:8px}.chatrow input{flex:1;min-width:0;background:#10101a;border:1px solid #353348;border-radius:12px;padding:12px;color:white}.chatrow button{background:#8b5cf6;border:0;border-radius:12px;color:white;padding:0 15px;font-weight:bold}
-footer{text-align:center;color:#6e6c83;font-size:11px;margin:24px}
+:root{--bg:#0b0915;--panel:#171426;--text:#faf8ff;--muted:#a6a0ba;--purple:#9565ff;--pink:#ed55b5;--line:#302744}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 14px 35px;color:var(--text);background:radial-gradient(ellipse at 50% -10%,#42236c 0,transparent 48%),var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:620px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+.brand{font-size:25px;font-weight:950;letter-spacing:1.5px}.brand span{color:#b99aff}
+.pill{padding:7px 11px;border:1px solid #554078;border-radius:30px;background:#281d3d;color:#d7c5ff;font-size:11px}
+.hero{position:relative;overflow:hidden;padding:25px 21px;border-radius:25px;background:linear-gradient(135deg,#492878,#251b42 60%,#19142b);border:1px solid #654693;box-shadow:0 15px 45px #0005}
+.hero:after{content:"✦";position:absolute;right:22px;top:15px;font-size:75px;color:#ffffff12}
+.spark{font-size:32px;margin-bottom:12px}.hero h1{font-size:29px;line-height:1.12;margin:0 0 12px}.hero p{color:#d7c9e9;line-height:1.5;margin:0 0 17px}
+.card{padding:18px;margin-top:16px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#1b172b,#14111f);box-shadow:0 10px 30px #0002}
+.label{display:block;font-weight:800;margin-bottom:13px}
+.upload{display:block;padding:21px 15px;text-align:center;border:1.5px dashed #7655a8;border-radius:17px;background:#251b37;color:#e3d6ff;cursor:pointer;transition:.2s}
+.upload:active{transform:scale(.99);background:#302044}.upload input{display:block;width:100%;margin-top:13px;color:#aaa}
+.video-info{display:none;margin-top:13px;padding:12px;border-radius:12px;background:#211b32;color:#d6c4ff;text-align:left;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.small{font-size:12px;color:var(--muted)}
+input[type=number],textarea,.chatrow input{width:100%;background:#100e19;border:1px solid #3b3150;border-radius:12px;color:white;padding:12px;margin-top:7px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--purple)}textarea{resize:vertical;min-height:78px}
+.btn{width:100%;border:0;border-radius:15px;padding:16px;font-weight:850;font-size:16px;color:white;background:linear-gradient(100deg,var(--purple),var(--pink));margin-top:16px;cursor:pointer;box-shadow:0 7px 22px #9b53ff35;transition:transform .2s,opacity .2s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.status{margin-top:15px;color:#d9caff;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.progress-wrap{display:none;margin-top:15px;padding:14px;border-radius:15px;background:#211b32}
+.progress-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:10px}
+.progress-track{height:8px;background:#393047;border-radius:20px;overflow:hidden}
+.progress-bar{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#9565ff,#ed55b5);transition:width .2s}
+.progress-bar.indeterminate{width:35%;animation:loading 1.3s infinite ease-in-out}
+@keyframes loading{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid #ffffff35;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{padding:14px;border:1px solid #3a2c53;border-radius:14px;background:#211b30;margin-top:11px;animation:appear .35s ease both}
+.result a{color:#d1b8ff;font-weight:750;text-decoration:none}.result a:active{opacity:.7}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chathead{display:flex;align-items:center;gap:11px}.orb{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#9565ff,#ed55b5);box-shadow:0 5px 18px #a34aff45;font-size:19px}
+.chatlog{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:9px;margin:15px 0}
+.msg{padding:11px 13px;border-radius:14px;background:#29223b;max-width:90%;line-height:1.45;overflow-wrap:anywhere}.msg.user{align-self:flex-end;background:#49316c}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1;min-width:0;margin:0}
+.chatrow button{min-width:48px;border:0;border-radius:12px;color:white;background:#8959e9;font-size:19px}
+footer{text-align:center;color:#777087;font-size:11px;margin:25px 0}
 </style>
 </head>
-<body><div class="wrap">
+<body>
+<div class="wrap">
 <header class="top"><div class="brand">FLOTJI<span>.AI</span></div><div class="pill">✦ AI VIDEO STUDIO</div></header>
 <section class="hero"><div class="spark">🎬 ✨</div><h1>Твои лучшие моменты.<br>Автоматически.</h1><p>Загрузи видео — FLOTJI найдёт интересные сцены и соберёт короткие клипы.</p><div class="pill">AI-подбор · Быстрая нарезка · MP4</div></section>
-<section class="card"><span class="label">① Добавь видео</span><label class="upload">☁️ Выбери видео с телефона<input id="video" type="file" accept="video/*"></label>
-<div class="controls"><div><label class="small">Количество клипов</label><input id="count" type="number" min="1" max="12" value="5"></div><div><label class="small">Длина каждого (сек.)</label><input id="length" type="number" min="5" max="180" value="30"></div></div>
-<label class="small" style="display:block;margin-top:14px">Что искать в видео?</label><textarea id="prompt">Найди самые интересные, динамичные и цепляющие моменты для Shorts</textarea>
-<button class="btn" id="process">✂️ Найти моменты и создать клипы</button><div class="hint">Для AI-подбора добавь OPENAI_API_KEY в Render. Без ключа сервис сделает равномерную нарезку.</div><div id="status" class="status"></div><div id="results"></div></section>
-<section class="card"><div class="chathead"><div class="orb">✦</div><div><b>ИИ-помощник FLOTJI</b><div class="hint" style="margin:2px 0">Подскажет стиль, формат и идеи для клипов</div></div></div><div class="chatlog" id="chatlog"><div class="msg">Привет! Я FLOTJI AI. Спроси, как сделать клипы динамичнее, какие форматы подойдут или что написать в запросе для нарезки.</div></div><div class="chatrow"><input id="chatinput" placeholder="Например: сделай стиль как viral Shorts"><button id="send">➤</button></div></section>
-<footer>FLOTJI AI · Made for creators</footer></div>
+<section class="card">
+<span class="label">① Добавь видео</span>
+<label class="upload">☁️ Выбери видео с телефона<input id="video" type="file" accept="video/*"><div id="videoInfo" class="video-info"></div></label>
+<div class="controls">
+<div><label class="small">Количество клипов</label><input id="count" type="number" min="1" max="12" value="5"></div>
+<div><label class="small">Длина каждого (сек.)</label><input id="length" type="number" min="5" max="180" value="30"></div>
+</div>
+<label class="small" style="display:block;margin-top:15px">Что искать в видео?</label>
+<textarea id="prompt">Найди самые интересные, динамичные и цепляющие моменты для Shorts</textarea>
+<button class="btn" id="process">✂️ Найти моменты и создать клипы</button>
+<div id="progressWrap" class="progress-wrap"><div class="progress-top"><span id="progressText">Подготовка видео...</span><b id="progressPercent">0%</b></div><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div></div>
+<div id="status" class="status"></div><div id="results"></div>
+<div class="hint">Для AI-подбора добавь OPENAI_API_KEY в Render. Без ключа сервис сделает равномерную нарезку. На сервере требуется FFmpeg.</div>
+</section>
+<section class="card">
+<div class="chathead"><div class="orb">✦</div><div><b>ИИ-помощник FLOTJI</b><div class="hint" style="margin:2px 0">Подскажет стиль, формат и идеи для клипов</div></div></div>
+<div class="chatlog" id="chatlog"><div class="msg">Привет! Я FLOTJI AI. Спроси, как сделать клипы динамичнее, какие форматы подойдут или что написать в запросе для нарезки.</div></div>
+<div class="chatrow"><input id="chatinput" placeholder="Например: сделай стиль как viral Shorts"><button id="send">➤</button></div>
+</section>
+<footer>FLOTJI AI · Made for creators</footer>
+</div>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const statusEl=document.getElementById('status'), results=document.getElementById('results');
-document.getElementById('process').onclick=async()=>{
- const file=document.getElementById('video').files[0];if(!file){statusEl.textContent='Сначала выбери видео.';return}
- const btn=document.getElementById('process');btn.disabled=true;statusEl.textContent='⏳ Загружаю видео и анализирую моменты…';results.innerHTML='';
- const fd=new FormData();fd.append('video',file);fd.append('prompt',document.getElementById('prompt').value);fd.append('count',document.getElementById('count').value);fd.append('clip_len',document.getElementById('length').value);
- try{const r=await fetch('/api/process',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка обработки');statusEl.textContent=`Готово! Видео ${d.duration} сек. ${d.ai?'AI-подбор включён.':'Режим без AI.'}`;results.innerHTML=`<div class="result"><a href="${d.zip}" download>⬇️ Скачать все клипы ZIP</a></div>`+d.clips.map(c=>`<div class="result"><b>${c.name}</b><div class="hint">${c.start}–${c.end} сек. · ${c.reason}</div><a href="${c.url}" download>Скачать MP4</a></div>`).join('')}
- catch(e){statusEl.textContent='Ошибка: '+e.message}finally{btn.disabled=false}
+const $=id=>document.getElementById(id);
+const statusEl=$('status'),results=$('results'),videoInput=$('video'),videoInfo=$('videoInfo'),btn=$('process');
+const progressWrap=$('progressWrap'),progressBar=$('progressBar'),progressText=$('progressText'),progressPercent=$('progressPercent');
+let selectedDuration=0;
+function formatTime(seconds){const m=Math.floor(seconds/60),s=Math.floor(seconds%60);return `${m}:${String(s).padStart(2,'0')}`;}
+videoInput.addEventListener('change',()=>{
+ const file=videoInput.files[0];selectedDuration=0;videoInfo.style.display='none';statusEl.textContent='';results.replaceChildren();
+ if(!file)return;
+ videoInfo.style.display='block';videoInfo.textContent='⏳ Определяю длительность...';
+ const url=URL.createObjectURL(file),video=document.createElement('video');video.preload='metadata';
+ video.onloadedmetadata=()=>{selectedDuration=video.duration;videoInfo.textContent=`✓ ${file.name}\n⏱ Длительность: ${formatTime(video.duration)}\n📦 Размер: ${(file.size/1024/1024).toFixed(1)} МБ`;URL.revokeObjectURL(url);};
+ video.onerror=()=>{videoInfo.textContent='Не удалось прочитать видео.';URL.revokeObjectURL(url);};video.src=url;
+});
+function setProgress(percent,message){progressWrap.style.display='block';progressText.textContent=message;progressPercent.textContent=percent+'%';progressBar.classList.remove('indeterminate');progressBar.style.width=percent+'%';}
+function showProcessing(message){progressWrap.style.display='block';progressText.textContent=message;progressPercent.textContent='...';progressBar.style.width='35%';progressBar.classList.add('indeterminate');}
+function addLink(container,href,label){const a=document.createElement('a');a.href=href;a.textContent=label;a.download='';container.appendChild(a);}
+function showResults(data){
+ const zipBox=document.createElement('div');zipBox.className='result';addLink(zipBox,data.zip,'⬇️ Скачать все клипы ZIP');results.appendChild(zipBox);
+ (data.clips||[]).forEach(clip=>{const box=document.createElement('div');box.className='result';const title=document.createElement('b');title.textContent=clip.name||'Клип';box.appendChild(title);const info=document.createElement('div');info.className='hint';info.textContent=`${clip.start}–${clip.end} сек. · ${clip.reason||''}`;box.appendChild(info);addLink(box,clip.url,'Скачать MP4');results.appendChild(box);});
+}
+btn.onclick=async()=>{
+ const file=videoInput.files[0];if(!file){statusEl.textContent='Сначала выбери видео.';return;}
+ const count=Math.max(1,Math.min(12,Number($('count').value)||5)),length=Math.max(5,Math.min(180,Number($('length').value)||30));
+ const fd=new FormData();fd.append('video',file);fd.append('prompt',$('prompt').value);fd.append('count',count);fd.append('clip_len',length);
+ btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Обрабатываю видео...';statusEl.textContent='Подготавливаю видео...';results.replaceChildren();setProgress(0,'Загрузка видео...');
+ const xhr=new XMLHttpRequest();xhr.open('POST','/api/process');
+ xhr.upload.onprogress=event=>{if(event.lengthComputable)setProgress(Math.round(event.loaded/event.total*100),'Загружаю видео...');};
+ xhr.upload.onload=()=>{showProcessing('Видео загружено. Анализирую и создаю клипы...');statusEl.textContent='✨ FLOTJI работает над твоими клипами. Не закрывай приложение.';};
+ xhr.onload=()=>{try{const data=JSON.parse(xhr.responseText||'{}');if(xhr.status<200||xhr.status>=300)throw new Error(data.detail||'Ошибка обработки видео');progressBar.classList.remove('indeterminate');setProgress(100,'Готово!');statusEl.textContent=`🎉 Готово! Видео ${data.duration} сек. ${data.ai?'AI-подбор включён.':'Режим без AI.'}`;showResults(data);}catch(error){statusEl.textContent='Ошибка: '+error.message;progressWrap.style.display='none';}finally{btn.disabled=false;btn.textContent='✂️ Найти моменты и создать клипы';}};
+ xhr.onerror=()=>{statusEl.textContent='Не удалось связаться с сервером. Проверь интернет и попробуй снова.';progressWrap.style.display='none';btn.disabled=false;btn.textContent='✂️ Найти моменты и создать клипы';};
+ xhr.onabort=()=>{statusEl.textContent='Загрузка прервана.';progressWrap.style.display='none';btn.disabled=false;btn.textContent='✂️ Найти моменты и создать клипы';};
+ xhr.send(fd);
 };
-async function chat(){const inp=document.getElementById('chatinput'),log=document.getElementById('chatlog'),text=inp.value.trim();if(!text)return;log.innerHTML+=`<div class="msg user">${text.replace(/[<>]/g,'')}</div>`;inp.value='';log.scrollTop=log.scrollHeight;try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const d=await r.json();log.innerHTML+=`<div class="msg">${(d.reply||'Нет ответа').replace(/[<>]/g,'')}</div>`}catch{log.innerHTML+='<div class="msg">Не удалось подключиться к серверу.</div>'}log.scrollTop=log.scrollHeight}
-document.getElementById('send').onclick=chat;document.getElementById('chatinput').addEventListener('keydown',e=>{if(e.key==='Enter')chat()});
-</script></body></html>
+async function chat(){
+ const inp=$('chatinput'),log=$('chatlog'),message=inp.value.trim();if(!message)return;
+ const userMessage=document.createElement('div');userMessage.className='msg user';userMessage.textContent=message;log.appendChild(userMessage);inp.value='';log.scrollTop=log.scrollHeight;
+ try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw new Error(data.detail||'Ошибка');const answer=document.createElement('div');answer.className='msg';answer.textContent=data.reply||'Нет ответа';log.appendChild(answer);}
+ catch{const error=document.createElement('div');error.className='msg';error.textContent='Не удалось подключиться к серверу.';log.appendChild(error);}
+ log.scrollTop=log.scrollHeight;
+}
+$('send').onclick=chat;$('chatinput').addEventListener('keydown',e=>{if(e.key==='Enter')chat();});
+</script>
+</body>
+</html>
