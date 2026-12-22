@@ -11,7 +11,7 @@ WEB=ROOT/'web'
 WORK=ROOT/'work'
 WORK.mkdir(exist_ok=True)
 app=FastAPI(title="FLOTJI AI")
-app.mount("/web", StaticFiles(directory=str(WEB)), name="web")
+app.mount("/web", StaticFiles(directory=str(WEB), html=True), name="web")
 
 @app.get("/")
 def home():
