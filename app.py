@@ -1,57 +1,117 @@
-import os, uuid, shutil, subprocess
+import os, json, uuid, shutil, subprocess, zipfile, base64
 from pathlib import Path
+from typing import Optional
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-import yt_dlp
+from pydantic import BaseModel
 
-BASE=Path(__file__).parent
-WORK=BASE/"work"; OUT=BASE/"outputs"
-WORK.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
-app=FastAPI(title="FLOTJI Telegram Mini App")
-app.mount("/outputs",StaticFiles(directory=OUT),name="outputs")
-app.mount("/",StaticFiles(directory=BASE/"web",html=True),name="web")
+ROOT=Path(__file__).parent
+WEB=ROOT/'web'
+WORK=ROOT/'work'
+WORK.mkdir(exist_ok=True)
+app=FastAPI(title="FLOTJI AI")
+app.mount("/web", StaticFiles(directory=str(WEB)), name="web")
 
-def run(cmd):
-    p=subprocess.run(cmd,capture_output=True,text=True)
-    if p.returncode: raise RuntimeError((p.stderr or p.stdout)[-2500:])
+@app.get("/")
+def home():
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/web/")
+
+@app.get("/health")
+def health():
+    return {"status":"ok","app":"FLOTJI"}
+
+class AssistantRequest(BaseModel):
+    message: str
+
+@app.post("/api/assistant")
+async def assistant(req: AssistantRequest):
+    key=os.getenv("OPENAI_API_KEY")
+    if not key:
+        return {"reply":"Я FLOTJI AI! Чтобы включить полноценный ИИ, добавь OPENAI_API_KEY в Render → Environment. Пока могу помочь сформулировать задачу: например, «Нарежь 5 динамичных клипов по 30 секунд»."}
+    try:
+        from openai import OpenAI
+        client=OpenAI(api_key=key)
+        response=client.responses.create(
+            model=os.getenv("OPENAI_MODEL","gpt-4.1-mini"),
+            instructions="Ты FLOTJI AI — дружелюбный помощник по видеомонтажу. Отвечай по-русски кратко и практично. Помогай выбирать формат, длину клипов, стиль, субтитры и идеи. Если пользователь хочет обработать файл, объясни, что нужно загрузить видео и нажать «Создать клипы». Не утверждай, что уже обработал видео, если этого не было.",
+            input=req.message
+        )
+        return {"reply":response.output_text}
+    except Exception as e:
+        return {"reply":f"Не удалось связаться с ИИ: {str(e)[:250]}. Проверь OPENAI_API_KEY и доступ API."}
+
+def ffmpeg(*args):
+    p=subprocess.run(["ffmpeg","-y",*args],capture_output=True,text=True)
+    if p.returncode:
+        raise RuntimeError(p.stderr[-1500:])
+    return p
 
 def get_duration(path):
     p=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)],capture_output=True,text=True)
-    if p.returncode: raise RuntimeError("FFprobe не смог определить длительность")
-    return int(float(p.stdout.strip()))
+    if p.returncode: raise RuntimeError("Не удалось прочитать длительность видео. Проверьте формат файла.")
+    return max(1,float(p.stdout.strip()))
 
-@app.post("/api/clip")
-async def clip(video:UploadFile|None=File(default=None),url:str=Form(default=""),clip_seconds:int=Form(...),format:str=Form(default="vertical")):
-    if clip_seconds<1 or clip_seconds>3600: raise HTTPException(400,"Длина клипа должна быть 1–3600 секунд")
-    job=uuid.uuid4().hex; folder=WORK/job; folder.mkdir()
-    source=folder/"source.mp4"
+async def choose_segments(video, duration, count, clip_len, prompt):
+    key=os.getenv("OPENAI_API_KEY")
+    # AI samples frames, then picks approximate moments. Without API, fallback to evenly spaced clips.
+    if not key:
+        return [{"start":round(max(0,(duration-clip_len)*i/max(1,count-1)),2),"end":round(min(duration,max(0,(duration-clip_len)*i/max(1,count-1))+clip_len),2),"reason":"Автоматический фрагмент (ИИ API не подключён)"} for i in range(count)]
     try:
-        if video and video.filename:
-            with source.open("wb") as f: shutil.copyfileobj(video.file,f)
-        elif url.strip():
-            opts={"outtmpl":str(folder/"download.%(ext)s"),"format":"bestvideo*+bestaudio/best","merge_output_format":"mp4","noplaylist":True,"quiet":True}
-            with yt_dlp.YoutubeDL(opts) as y: y.download([url.strip()])
-            candidates=list(folder.glob("download.*"))
-            if not candidates: raise RuntimeError("yt-dlp не создал видеофайл")
-            source=candidates[0]
-        else: raise HTTPException(400,"Нужно загрузить видео или указать URL")
-        duration=get_duration(source)
-        if duration<=0: raise RuntimeError("Пустое или неподдерживаемое видео")
-        count=(duration+clip_seconds-1)//clip_seconds; clips=[]
-        for i in range(count):
-            start=i*clip_seconds; length=min(clip_seconds,duration-start); dest=OUT/f"{job}_{i+1}.mp4"
-            cmd=["ffmpeg","-y","-ss",str(start),"-i",str(source),"-t",str(length)]
-            if format=="vertical":
-                # Center-crop to 9:16; no face tracking in this starter version.
-                cmd += ["-vf","scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280"]
-            cmd += ["-c:v","libx264","-preset","veryfast","-crf","23","-c:a","aac","-b:a","128k","-movflags","+faststart",str(dest)]
-            run(cmd); clips.append({"url":f"/outputs/{dest.name}","seconds":length})
-        return {"duration":duration,"clips":clips}
-    except HTTPException: raise
-    except Exception as e: raise HTTPException(500,str(e))
-    finally:
-        shutil.rmtree(folder,ignore_errors=True)
+        from openai import OpenAI
+        client=OpenAI(api_key=key)
+        frame_dir=video.parent/'frames'; frame_dir.mkdir(exist_ok=True)
+        sample_n=min(12,max(6,int(duration/20)))
+        content=[{"type":"input_text","text":f"Ты анализируешь видео для нарезки коротких клипов. Длительность {duration:.1f} секунд. Запрос пользователя: {prompt}. На кадрах указано время в секундах. Выбери {count} интересных/сильных моментов, каждый длиной примерно {clip_len} секунд. Верни только JSON массив объектов start,end,reason. Таймкоды в границах видео, end>start, длина не больше {clip_len+5} секунд."}]
+        for i in range(sample_n):
+            t=duration*i/max(1,sample_n-1)
+            img=frame_dir/f"f{i}.jpg"
+            ffmpeg("-ss",str(t),"-i",str(video),"-frames:v","1","-vf","scale=512:-1",str(img))
+            b64=base64.b64encode(img.read_bytes()).decode()
+            content.append({"type":"input_image","image_url":f"data:image/jpeg;base64,{b64}"})
+        resp=client.responses.create(model=os.getenv("OPENAI_VISION_MODEL","gpt-4.1-mini"),input=[{"role":"user","content":content}])
+        txt=resp.output_text.strip()
+        if txt.startswith("```"): txt=txt.split("```")[1].replace("json","",1).strip()
+        arr=json.loads(txt)
+        out=[]
+        for s in arr[:count]:
+            start=max(0,min(duration-1,float(s["start"])))
+            end=max(start+1,min(duration,float(s["end"])))
+            out.append({"start":start,"end":end,"reason":str(s.get("reason","Лучший момент"))[:180]})
+        if out: return out
+    except Exception as e:
+        print("AI video analysis fallback:",e)
+    return [{"start":round(max(0,(duration-clip_len)*i/max(1,count-1)),2),"end":round(min(duration,max(0,(duration-clip_len)*i/max(1,count-1))+clip_len),2),"reason":"Автоматический фрагмент"} for i in range(count)]
 
-@app.get("/health")
-def health(): return {"status":"ok","service":"FLOTJI"}
+@app.post("/api/process")
+async def process_video(video: UploadFile=File(...), prompt: str=Form("Найди самые интересные моменты"), count: int=Form(5), clip_len: int=Form(30)):
+    if not video.filename: raise HTTPException(400,"Не выбран файл")
+    if count<1 or count>12: raise HTTPException(400,"Количество клипов: от 1 до 12")
+    if clip_len<5 or clip_len>180: raise HTTPException(400,"Длина клипа: от 5 до 180 секунд")
+    job=WORK/uuid.uuid4().hex; job.mkdir()
+    ext=Path(video.filename).suffix or ".mp4"
+    source=job/("input"+ext)
+    with source.open("wb") as f:
+        while chunk:=await video.read(1024*1024): f.write(chunk)
+    try:
+        duration=get_duration(source)
+        segments=await choose_segments(source,duration,count,min(clip_len,duration),prompt)
+        clips=[]
+        for i,s in enumerate(segments,1):
+            target=job/f"clip_{i:02}.mp4"
+            ffmpeg("-ss",str(s["start"]),"-i",str(source),"-t",str(s["end"]-s["start"]),"-map","0:v:0","-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","23","-c:a","aac","-movflags","+faststart",str(target))
+            clips.append({"name":target.name,"start":round(s["start"],1),"end":round(s["end"],1),"reason":s["reason"],"url":f"/api/download/{job.name}/{target.name}"})
+        archive=job/"FLOTJI_clips.zip"
+        with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+            for c in clips: z.write(job/c["name"],c["name"])
+        return {"job":job.name,"clips":clips,"zip":f"/api/download/{job.name}/FLOTJI_clips.zip","duration":round(duration,1),"ai":bool(os.getenv("OPENAI_API_KEY"))}
+    except Exception as e:
+        shutil.rmtree(job,ignore_errors=True)
+        raise HTTPException(500,f"Обработка не удалась: {str(e)[:500]}")
+
+@app.get("/api/download/{job}/{filename}")
+def download(job:str,filename:str):
+    path=WORK/job/filename
+    if not path.exists() or path.parent.parent!=WORK: raise HTTPException(404,"Файл не найден")
+    return FileResponse(path,filename=filename)
