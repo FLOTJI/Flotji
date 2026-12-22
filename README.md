@@ -1,38 +1,45 @@
-# FLOTJI AI starter
+# FLOTJI AI — starter
 
-## Files
-Upload the files/folders in this archive into the root of your GitHub repository:
-- `app.py`
-- `bot.py`
-- `run.py`
-- `requirements.txt`
-- `web/index.html`
+Telegram Mini App + FastAPI + FFmpeg video clipping.
 
-Do NOT upload the ZIP file itself in place of these files.
+## Что входит
+- `web/index.html` — мобильный интерфейс FLOTJI с определением длительности, индикатором загрузки и чатом.
+- `app.py` — API, приём видео, нарезка FFmpeg, ZIP и endpoint помощника.
+- `bot.py` — Telegram-бот с кнопкой открытия Mini App.
+- `run.py` — запуск веб-сервера и Telegram-бота в одном процессе.
+- `Dockerfile` — установка FFmpeg и запуск приложения в Docker.
 
-## Render Web Service
-Build Command: `pip install -r requirements.txt`
-Start Command: `python run.py`
-Environment:
-- `BOT_TOKEN` = Telegram bot token from BotFather (keep secret)
-- `APP_URL` = `https://flotji.onrender.com`
-- `OPENAI_API_KEY` = OpenAI API key (optional; real AI chat and AI frame analysis require it)
-- `OPENAI_MODEL` = `gpt-4.1-mini` (optional)
-- `OPENAI_VISION_MODEL` = `gpt-4.1-mini` (optional)
+## Важные ограничения текущей версии
+- Нарезка пока равномерная, а не интеллектуальный выбор лучших сцен. В ответе API `ai` будет `false`.
+- Чат использует OpenAI API только если задан `OPENAI_API_KEY`; без ключа отвечает демонстрационным сообщением.
+- Для полноценного AI-анализа сцен нужна отдельная реализация анализа кадров/аудио; наличие API-ключа само по себе не включает AI-нарезку.
+- Для обработки видео требуется FFmpeg и ffprobe. Dockerfile устанавливает их.
+- Файлы хранятся локально в `data/`; на Render файловая система может быть временной. Ссылки на клипы могут перестать работать после перезапуска или очистки сервиса.
+- Это стартовая версия для тестирования, не production-сервис. Нужны лимиты размера файла, очередь задач, очистка старых файлов, постоянное хранилище и защита API.
 
-FFmpeg and ffprobe must be available in the Render environment. On Render Python services, system packages may not be installed automatically. If FFmpeg is missing, use a Docker-based service and install ffmpeg in the Dockerfile (included below) or configure an apt buildpack.
+## Переменные окружения
+- `BOT_TOKEN` — токен Telegram-бота (секрет, не публикуйте).
+- `APP_URL` — публичный URL Mini App, например `https://flotji.onrender.com`.
+- `OPENAI_API_KEY` — необязательный ключ OpenAI API для чата.
+- `OPENAI_MODEL` — необязательная модель чата, по умолчанию `gpt-4.1-mini`.
+- `PORT` — порт веб-сервера; Render задаёт его автоматически.
 
-## Dockerfile
-FROM python:3.11-slim
-RUN apt-get update && apt-get install -y ffmpeg && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-CMD ["python","run.py"]
+## Render
+Рекомендуемый вариант — создать Web Service из репозитория и выбрать Docker runtime, чтобы FFmpeg был установлен из Dockerfile. Если используете Python runtime, FFmpeg может отсутствовать и обработка видео завершится ошибкой.
 
-## Notes
-- OpenAI API usage may incur separate charges; ChatGPT subscription does not include API credits.
-- Video analysis samples frames, so it may miss brief events and does not understand audio yet.
-- Free Render instances sleep and have ephemeral storage/resource limits; large videos may time out or run out of memory/disk.
-- Telegram Mini App frontend uses the hosted HTTPS service. Bot and web service in one process is a test setup, not recommended for reliable production.
+Для Python runtime:
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `python run.py`
+
+Для Docker runtime Render использует `Dockerfile`.
+
+Не запускайте второй экземпляр бота с тем же `BOT_TOKEN` одновременно: Telegram polling может конфликтовать.
+
+## Локальный запуск
+Нужен Python 3.12 и FFmpeg/ffprobe:
+```bash
+pip install -r requirements.txt
+export BOT_TOKEN="ваш_токен"
+export APP_URL="http://localhost:10000"
+python run.py
+```
