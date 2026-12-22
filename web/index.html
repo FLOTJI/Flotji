@@ -1,43 +1,37 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FLOTJI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FLOTJI AI</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d0b14;color:#f8f5ff;font:16px system-ui;padding:16px}
-main{max-width:560px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 22px}.logo{height:48px;width:48px;border-radius:16px;background:linear-gradient(135deg,#a855f7,#6d28d9);display:grid;place-items:center;font-size:25px}.brand h1{margin:0;letter-spacing:1px}.brand p{margin:2px 0;color:#a49bb8;font-size:12px}
-.card{background:#191622;border:1px solid #30283e;border-radius:20px;padding:17px;margin:13px 0}h2{font-size:18px;margin:0 0 14px}label{display:block;color:#cfc7dd;font-size:14px;margin:13px 0 7px}
-input,select{width:100%;padding:13px;background:#100e18;color:#fff;border:1px solid #40364e;border-radius:12px;font-size:15px}input[type=file]{padding:10px}
-button{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(110deg,#9333ea,#6d28d9);color:white;font-size:16px;font-weight:700;margin-top:12px}
-.row{display:flex;gap:8px}.row>*{flex:1}.status{font-size:13px;color:#c4a7ff;margin-top:12px;white-space:pre-wrap}.hint{font-size:12px;color:#9991a8;line-height:1.5}.check{display:flex;gap:9px;align-items:center}.check input{width:auto}.clip{background:#100e18;padding:11px;border-radius:10px;margin-top:7px;font-size:13px;display:flex;justify-content:space-between}
-</style></head>
-<body><main>
-<header class="brand"><div class="logo">✂</div><div><h1>FLOTJI</h1><p>Telegram video clipper</p></div></header>
-<section class="card"><h2>🎥 Добавить видео</h2>
-<label>Видео с устройства</label><input id="file" type="file" accept="video/*">
-<label>Или ссылка на видео</label><input id="url" type="url" placeholder="https://...">
-<p class="hint">Файл загружается на сервер для нарезки. Не отправляйте приватные видео, если не доверяете серверу.</p></section>
-<section class="card"><h2>⚙️ Настройки клипов</h2>
-<label>Длина одного клипа</label><div class="row"><input id="mins" type="number" min="0" value="0" placeholder="Минуты"><input id="secs" type="number" min="1" max="59" value="60" placeholder="Секунды"></div>
-<label>Кадр</label><select id="format"><option value="vertical">Вертикальный 9:16</option><option value="original">Оригинальный формат</option></select>
-<label class="check"><input id="auto" type="checkbox" checked> Разделить всё видео на клипы автоматически</label>
-<button id="go">🚀 Нарезать видео</button><div id="status" class="status">Выберите файл или вставьте ссылку.</div><div id="results"></div>
-<p class="hint">Сервер создаёт клипы и возвращает ссылки на скачивание. В Telegram Mini App ссылки можно сохранить или переслать.</p>
-</section>
-</main>
+:root{--bg:#0b0b13;--panel:#151522;--panel2:#1d1d2c;--text:#f7f5ff;--muted:#9c9bb2;--purple:#8b5cf6;--pink:#ec4899;--line:#29283a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#201538 0,#0b0b13 45%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:16px 14px 36px}
+.wrap{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}.brand{font-weight:900;font-size:25px;letter-spacing:1.5px}.brand span{color:#b69aff}.pill{background:#242039;border:1px solid #44336a;border-radius:20px;padding:7px 11px;color:#cbbaff;font-size:12px}
+.hero{padding:22px;border-radius:25px;background:linear-gradient(135deg,#40236a,#211b3c 55%,#1a1730);border:1px solid #5b4085;box-shadow:0 12px 35px #0005}.hero h1{font-size:27px;line-height:1.1;margin:0 0 10px}.hero p{color:#d1c5e8;margin:0 0 18px}.spark{font-size:32px;margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:15px}.label{font-weight:750;margin-bottom:12px;display:block}.upload{display:block;border:1.5px dashed #66518a;background:#211b30;border-radius:15px;padding:18px;text-align:center;color:#d9caff}.upload input{width:100%;margin-top:12px;color:#aaa}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}label.small{font-size:12px;color:var(--muted)}input[type=number],textarea{width:100%;background:#10101a;border:1px solid #353348;border-radius:12px;color:white;padding:12px;margin-top:6px;font:inherit}textarea{resize:vertical;min-height:75px}.btn{width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:16px;color:white;background:linear-gradient(100deg,var(--purple),var(--pink));margin-top:14px;cursor:pointer}.btn:disabled{opacity:.55}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.status{margin-top:14px;color:#d4c6ff;white-space:pre-wrap}.result{padding:13px;border-radius:13px;background:#1d1b2b;margin-top:10px}.result a{color:#c6a9ff;font-weight:700}.chathead{display:flex;align-items:center;gap:10px}.orb{background:linear-gradient(135deg,#8b5cf6,#ec4899);width:38px;height:38px;border-radius:13px;display:grid;place-items:center}.chatlog{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}.msg{padding:11px 13px;border-radius:14px;background:#222133;max-width:90%;line-height:1.4}.msg.user{align-self:flex-end;background:#49316c}.chatrow{display:flex;gap:8px}.chatrow input{flex:1;min-width:0;background:#10101a;border:1px solid #353348;border-radius:12px;padding:12px;color:white}.chatrow button{background:#8b5cf6;border:0;border-radius:12px;color:white;padding:0 15px;font-weight:bold}
+footer{text-align:center;color:#6e6c83;font-size:11px;margin:24px}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">FLOTJI<span>.AI</span></div><div class="pill">✦ AI VIDEO STUDIO</div></header>
+<section class="hero"><div class="spark">🎬 ✨</div><h1>Твои лучшие моменты.<br>Автоматически.</h1><p>Загрузи видео — FLOTJI найдёт интересные сцены и соберёт короткие клипы.</p><div class="pill">AI-подбор · Быстрая нарезка · MP4</div></section>
+<section class="card"><span class="label">① Добавь видео</span><label class="upload">☁️ Выбери видео с телефона<input id="video" type="file" accept="video/*"></label>
+<div class="controls"><div><label class="small">Количество клипов</label><input id="count" type="number" min="1" max="12" value="5"></div><div><label class="small">Длина каждого (сек.)</label><input id="length" type="number" min="5" max="180" value="30"></div></div>
+<label class="small" style="display:block;margin-top:14px">Что искать в видео?</label><textarea id="prompt">Найди самые интересные, динамичные и цепляющие моменты для Shorts</textarea>
+<button class="btn" id="process">✂️ Найти моменты и создать клипы</button><div class="hint">Для AI-подбора добавь OPENAI_API_KEY в Render. Без ключа сервис сделает равномерную нарезку.</div><div id="status" class="status"></div><div id="results"></div></section>
+<section class="card"><div class="chathead"><div class="orb">✦</div><div><b>ИИ-помощник FLOTJI</b><div class="hint" style="margin:2px 0">Подскажет стиль, формат и идеи для клипов</div></div></div><div class="chatlog" id="chatlog"><div class="msg">Привет! Я FLOTJI AI. Спроси, как сделать клипы динамичнее, какие форматы подойдут или что написать в запросе для нарезки.</div></div><div class="chatrow"><input id="chatinput" placeholder="Например: сделай стиль как viral Shorts"><button id="send">➤</button></div></section>
+<footer>FLOTJI AI · Made for creators</footer></div>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const $=id=>document.getElementById(id);
-$('go').onclick=async()=>{
- const file=$('file').files[0],url=$('url').value.trim(),len=Math.max(1,Number($('mins').value||0)*60+Number($('secs').value||0));
- if(!file&&!url){$('status').textContent='Выбери видео или вставь ссылку.';return}
- const fd=new FormData();if(file)fd.append('video',file);if(url)fd.append('url',url);fd.append('clip_seconds',len);fd.append('format',$('format').value);
- $('go').disabled=true;$('status').textContent='Загружаю и обрабатываю видео… Это может занять несколько минут.';$('results').innerHTML='';
- try{const r=await fetch('/api/clip',{method:'POST',body:fd});const data=await r.json();if(!r.ok)throw Error(data.detail||'Ошибка сервера');
- $('status').textContent=`Готово! Исходное видео: ${data.duration} сек. · Клипов: ${data.clips.length}`;
- data.clips.forEach((c,i)=>{const row=document.createElement('div');row.className='clip';const a=document.createElement('span');a.textContent=`Клип ${i+1} · ${c.seconds} сек.`;const link=document.createElement('a');link.href=c.url;link.textContent='Скачать';link.style.color='#c4a7ff';link.target='_blank';row.append(a,link);$('results').append(row)});
- }catch(e){$('status').textContent='Не получилось: '+e.message+'\nПроверь, что сервер запущен и ссылка доступна для скачивания.'}
- finally{$('go').disabled=false}
+const statusEl=document.getElementById('status'), results=document.getElementById('results');
+document.getElementById('process').onclick=async()=>{
+ const file=document.getElementById('video').files[0];if(!file){statusEl.textContent='Сначала выбери видео.';return}
+ const btn=document.getElementById('process');btn.disabled=true;statusEl.textContent='⏳ Загружаю видео и анализирую моменты…';results.innerHTML='';
+ const fd=new FormData();fd.append('video',file);fd.append('prompt',document.getElementById('prompt').value);fd.append('count',document.getElementById('count').value);fd.append('clip_len',document.getElementById('length').value);
+ try{const r=await fetch('/api/process',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка обработки');statusEl.textContent=`Готово! Видео ${d.duration} сек. ${d.ai?'AI-подбор включён.':'Режим без AI.'}`;results.innerHTML=`<div class="result"><a href="${d.zip}" download>⬇️ Скачать все клипы ZIP</a></div>`+d.clips.map(c=>`<div class="result"><b>${c.name}</b><div class="hint">${c.start}–${c.end} сек. · ${c.reason}</div><a href="${c.url}" download>Скачать MP4</a></div>`).join('')}
+ catch(e){statusEl.textContent='Ошибка: '+e.message}finally{btn.disabled=false}
 };
-</script></main></body></html>
+async function chat(){const inp=document.getElementById('chatinput'),log=document.getElementById('chatlog'),text=inp.value.trim();if(!text)return;log.innerHTML+=`<div class="msg user">${text.replace(/[<>]/g,'')}</div>`;inp.value='';log.scrollTop=log.scrollHeight;try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const d=await r.json();log.innerHTML+=`<div class="msg">${(d.reply||'Нет ответа').replace(/[<>]/g,'')}</div>`}catch{log.innerHTML+='<div class="msg">Не удалось подключиться к серверу.</div>'}log.scrollTop=log.scrollHeight}
+document.getElementById('send').onclick=chat;document.getElementById('chatinput').addEventListener('keydown',e=>{if(e.key==='Enter')chat()});
+</script></body></html>
