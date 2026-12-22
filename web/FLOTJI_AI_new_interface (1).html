@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090713">
+<title>FLOTJI AI — Video Studio</title>
+<style>
+:root{--bg:#090713;--panel:#151022;--panel2:#1d1530;--muted:#a79bbd;--text:#fffaff;--pink:#ff4fc8;--violet:#8b5cff;--cyan:#68e4ff;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,rgba(130,68,255,.22),transparent 38%),radial-gradient(ellipse at 100% 20%,rgba(255,61,190,.13),transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}.wrap{width:min(100%,520px);margin:auto;padding:20px 17px 46px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 22px}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;font-size:23px;font-weight:900;background:linear-gradient(140deg,#a65bff,#ff4bbd);box-shadow:0 0 25px #a84dff66, inset 0 1px 5px #fff8}.brand-name{font-weight:900;letter-spacing:1.6px;font-size:17px}.brand-sub{font-size:10px;color:#b8a8d1;letter-spacing:2px;margin-top:3px}.status{font-size:11px;color:#bfffe9;background:#12342d;border:1px solid #28634e;padding:7px 10px;border-radius:30px}
+.hero{text-align:center;padding:17px 4px 22px}.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#e5caff;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;background:#281a3d;border:1px solid #68449b66;padding:8px 12px;border-radius:30px}.hero h1{font-size:clamp(29px,8vw,40px);line-height:1.08;letter-spacing:-1.3px;margin:17px 0 10px}.gradient{background:linear-gradient(90deg,#bd8cff,#ff66c9,#8deaff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:13px;line-height:1.6;max-width:340px;margin:0 auto}
+.card{background:linear-gradient(145deg,rgba(34,24,52,.96),rgba(17,13,29,.97));border:1px solid var(--line);border-radius:24px;padding:18px;margin:13px 0;box-shadow:0 16px 45px #0005;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0 auto auto 15%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#d79aff88,transparent)}
+.card-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:14px}.step{width:25px;height:25px;border-radius:9px;display:grid;place-items:center;background:#392450;color:#e8c5ff;font-size:12px}
+.drop{border:1.5px dashed #8b62b8;border-radius:19px;padding:25px 14px;text-align:center;background:radial-gradient(ellipse at center,#7e43ad22,transparent 70%);cursor:pointer;transition:.2s}.drop:active{transform:scale(.99);border-color:#ff70ce}.upload-icon{width:54px;height:54px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;font-size:25px;background:linear-gradient(140deg,#7848d9,#d64cae);box-shadow:0 0 26px #a04fff55}.drop strong{display:block;font-size:14px}.drop small{display:block;color:var(--muted);font-size:11px;margin-top:7px}.file-meta{display:none;margin-top:13px;padding:11px 12px;border-radius:13px;background:#ffffff09;text-align:left;font-size:12px;color:#e9ddf7;line-height:1.5;overflow-wrap:anywhere}.file-meta b{color:#fff}.controls{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}.field label{display:block;color:#b9abc9;font-size:11px;margin:0 0 8px 2px}.field select,.field input,.prompt{width:100%;border:1px solid #ffffff16;background:#0e0a19;color:#fff;border-radius:13px;padding:12px;outline:none}.field select:focus,.field input:focus,.prompt:focus{border-color:#a66bff}.field option{background:#171024}.prompt{margin-top:12px;resize:vertical;min-height:76px;font-size:12px}.primary{width:100%;border:0;border-radius:15px;padding:15px 16px;margin-top:15px;color:white;font-weight:850;font-size:14px;letter-spacing:.2px;background:linear-gradient(100deg,#7548ed,#b34be5 55%,#f34eaf);box-shadow:0 8px 25px #a044dc55;cursor:pointer;transition:.2s}.primary:active{transform:scale(.985)}.primary:disabled{opacity:.55;cursor:not-allowed}.note{font-size:10px;color:#988aa9;text-align:center;line-height:1.5;margin:10px 4px 0}
+.progress-wrap{display:none;margin-top:16px}.progress-head{display:flex;justify-content:space-between;font-size:11px;color:#d9c9ed;margin-bottom:8px}.track{height:8px;border-radius:20px;background:#ffffff13;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#8a5cff,#ff59c9);border-radius:20px;transition:width .2s;box-shadow:0 0 15px #e75bff}.processing{display:none;text-align:center;margin-top:13px;color:#c8b7dc;font-size:11px}.pulse{display:inline-block;width:7px;height:7px;background:#ff69d2;border-radius:50%;margin-right:7px;box-shadow:0 0 10px #ff69d2;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
+.result{display:none}.clip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:14px;background:#ffffff09;border:1px solid #ffffff0d;margin:9px 0}.clip-info{min-width:0}.clip-info b{font-size:12px;display:block}.clip-info small{color:var(--muted);font-size:10px;overflow-wrap:anywhere}.clip a{flex-shrink:0;text-decoration:none;color:#fff;background:#55318a;border:1px solid #9d68dc66;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:700}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.feature{padding:13px 7px;text-align:center;background:#ffffff07;border:1px solid var(--line);border-radius:16px}.feature span{font-size:20px}.feature b{display:block;font-size:10px;margin-top:7px}.feature small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.chat-row{display:flex;gap:8px}.chat-row input{min-width:0;flex:1;background:#0e0a19;border:1px solid #ffffff16;border-radius:13px;padding:12px;color:white;outline:none;font-size:12px}.chat-row button{border:0;border-radius:13px;padding:0 15px;color:white;font-weight:800;background:linear-gradient(135deg,#7548ed,#df4bb8)}.chat-answer{display:none;margin-top:12px;padding:12px;background:#ffffff09;border-radius:13px;color:#e8dff2;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.footer{text-align:center;color:#716681;font-size:10px;padding:20px 0 0;letter-spacing:.5px}
+@media(min-width:520px){.wrap{padding-top:28px}.hero{padding-top:22px}.card{padding:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">F</div><div><div class="brand-name">FLOTJI AI</div><div class="brand-sub">AI VIDEO STUDIO</div></div></div>
+  <div class="status">● ONLINE</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">✦ YOUR PERSONAL AI STUDIO</div>
+  <h1>Твои видео.<br><span class="gradient">Новые моменты.</span></h1>
+  <p>Превращай длинные ролики в короткие клипы для Shorts, Reels и TikTok.</p>
+</section>
+
+<section class="card">
+  <div class="card-title"><span class="step">01</span> Загрузи своё видео</div>
+  <label class="drop" for="video">
+    <div class="upload-icon">⇧</div>
+    <strong>Нажми, чтобы выбрать видео</strong>
+    <small>MP4, MOV и другие видеоформаты</small>
+    <input id="video" type="file" accept="video/*" hidden>
+  </label>
+  <div class="file-meta" id="fileMeta"></div>
+  <div class="controls">
+    <div class="field"><label for="count">Количество клипов</label><select id="count"><option value="2">2 клипа</option><option value="3" selected>3 клипа</option><option value="4">4 клипа</option><option value="5">5 клипов</option><option value="6">6 клипов</option></select></div>
+    <div class="field"><label for="length">Длина клипа</label><select id="length"><option value="15">15 секунд</option><option value="30" selected>30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></div>
+  </div>
+  <div class="field" style="margin-top:13px"><label for="prompt">Что важно учесть? <span style="color:#81738f">(необязательно)</span></label><textarea class="prompt" id="prompt" placeholder="Например: выбери самые эмоциональные моменты..."></textarea></div>
+  <button class="primary" id="processBtn">✦ Найти моменты и создать клипы</button>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-head"><span id="progressLabel">Загрузка видео…</span><b id="progressPct">0%</b></div>
+    <div class="track"><div class="bar" id="progressBar"></div></div>
+    <div class="processing" id="processing"><span class="pulse"></span>Видео загружено. Идёт обработка…</div>
+  </div>
+  <p class="note">Не закрывай приложение, пока видео загружается и обрабатывается.</p>
+</section>
+
+<div class="features">
+  <div class="feature"><span>✂️</span><b>Короткие клипы</b><small>Из длинного видео</small></div>
+  <div class="feature"><span>⚡</span><b>Быстрый старт</b><small>Простая загрузка</small></div>
+  <div class="feature"><span>📱</span><b>Для соцсетей</b><small>Shorts, Reels, TikTok</small></div>
+</div>
+
+<section class="card result" id="result">
+  <div class="card-title"><span class="step">02</span> Твои готовые клипы</div>
+  <div id="clips"></div>
+</section>
+
+<section class="card">
+  <div class="card-title"><span class="step">✦</span> Помощник FLOTJI</div>
+  <div style="font-size:11px;color:var(--muted);margin:-5px 0 12px">Спроси про идеи, монтаж или короткие видео.</div>
+  <div class="chat-row"><input id="chatInput" placeholder="Например: как сделать вирусный Shorts?"><button id="chatBtn">➤</button></div>
+  <div class="chat-answer" id="chatAnswer"></div>
+</section>
+<div class="footer">FLOTJI AI · ТВОИ ЛУЧШИЕ МОМЕНТЫ АВТОМАТИЧЕСКИ</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let selectedFile=null;
+const fmtTime=s=>{if(!Number.isFinite(s))return '—';const m=Math.floor(s/60),r=Math.floor(s%60);return `${m}:${String(r).padStart(2,'0')}`};
+$('video').addEventListener('change',()=>{
+  selectedFile=$('video').files[0]||null;
+  const box=$('fileMeta');
+  if(!selectedFile){box.style.display='none';return}
+  box.style.display='block';
+  const size=(selectedFile.size/1024/1024).toFixed(1);
+  box.innerHTML=`<b>📹 ${selectedFile.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b><br>${size} МБ · Определяем длительность…`;
+  const url=URL.createObjectURL(selectedFile),v=document.createElement('video');
+  v.preload='metadata';v.onloadedmetadata=()=>{box.innerHTML=`<b>📹 ${selectedFile.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b><br>${size} МБ · Длительность: ${fmtTime(v.duration)}`;URL.revokeObjectURL(url)};
+  v.onerror=()=>{box.innerHTML=`<b>📹 ${selectedFile.name}</b><br>${size} МБ`;URL.revokeObjectURL(url)};v.src=url;
+});
+function showProgress(p,label){$('progressWrap').style.display='block';$('progressPct').textContent=p+'%';$('progressBar').style.width=p+'%';$('progressLabel').textContent=label}
+$('processBtn').addEventListener('click',()=>{
+  if(!selectedFile){alert('Сначала выбери видео.');return}
+  const btn=$('processBtn');btn.disabled=true;btn.textContent='⏳ Загружаем видео…';$('result').style.display='none';$('processing').style.display='none';showProgress(0,'Загрузка видео…');
+  const fd=new FormData();fd.append('video',selectedFile);fd.append('count',$('count').value);fd.append('length',$('length').value);fd.append('prompt',$('prompt').value);
+  const xhr=new XMLHttpRequest();xhr.open('POST','/api/process');xhr.responseType='json';
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);showProgress(p,'Загрузка видео…')}};
+  xhr.upload.onload=()=>{$('processing').style.display='block';$('progressLabel').textContent='Видео загружено';btn.textContent='✦ Обрабатываем…'};
+  xhr.onload=()=>{
+    btn.disabled=false;btn.textContent='✦ Найти моменты и создать клипы';
+    const data=xhr.response||(()=>{try{return JSON.parse(xhr.responseText)}catch(e){return {}}})();
+    if(xhr.status<200||xhr.status>=300||data.error){$('processing').style.display='none';$('progressLabel').textContent='Не удалось обработать видео';alert(data.error||data.detail||'Ошибка обработки. Попробуй ещё раз.');return}
+    showProgress(100,'Готово!');$('processing').style.display='none';
+    const list=$('clips');list.innerHTML='';
+    const clips=data.clips||data.results||[];
+    clips.forEach((c,i)=>{
+      const url=typeof c==='string'?c:(c.url||c.download_url||c.path||'#');
+      const name=typeof c==='string'?`Клип ${i+1}`:(c.name||c.filename||`Клип ${i+1}`);
+      const row=document.createElement('div');row.className='clip';
+      const info=document.createElement('div');info.className='clip-info';const b=document.createElement('b');b.textContent='🎬 '+name;const small=document.createElement('small');small.textContent='Готов к просмотру';info.append(b,small);
+      const a=document.createElement('a');a.href=url.startsWith('http')?url:url;a.textContent='Открыть ↗';a.target='_blank';a.rel='noopener';row.append(info,a);list.append(row);
+    });
+    if(!clips.length){const msg=document.createElement('div');msg.style.cssText='font-size:12px;color:#cbbbdc';msg.textContent=data.message||'Обработка завершена, но сервер не вернул список клипов.';list.append(msg)}
+    $('result').style.display='block';$('result').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  xhr.onerror=()=>{btn.disabled=false;btn.textContent='✦ Найти моменты и создать клипы';$('processing').style.display='none';alert('Не удалось связаться с сервером. Проверь подключение и попробуй снова.')};
+  xhr.send(fd);
+});
+$('chatBtn').addEventListener('click',async()=>{
+  const text=$('chatInput').value.trim();if(!text)return;
+  $('chatBtn').disabled=true;$('chatAnswer').style.display='block';$('chatAnswer').textContent='FLOTJI думает…';
+  try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const d=await r.json();$('chatAnswer').textContent=d.reply||d.response||d.message||'Не удалось получить ответ.'}
+  catch(e){$('chatAnswer').textContent='Помощник временно недоступен. Попробуй позже.'}
+  $('chatBtn').disabled=false;
+});
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('chatBtn').click()});
+</script>
+</body>
+</html>
